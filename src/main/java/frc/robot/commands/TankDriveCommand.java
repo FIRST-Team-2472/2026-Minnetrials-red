@@ -41,25 +41,22 @@ public class TankDriveCommand extends Command {
         double turnPower = rightJoystick.get();
         double tx = tankDriveSubsystem.getTagTX();
         double ta  = tankDriveSubsystem.getTagTA();
+        double id = tankDriveSubsystem.getTagID();
         double direction = tx / Math.abs(tx); // either 1 or -1 always
        
-        if (yButton.get() && ta > 0) {
-            while (tx > 1 || tx < -1) {
+        if (yButton.get() && ta > 0 && (id == 9 || id == 7 || id == 4 || id == 2 )) {
+            if (tx > 1 || tx < -1) {
+                tankDriveSubsystem.drive(0, direction);
+            }
+            if (ta < 40) {
+                tankDriveSubsystem.drive(0.8, 0);
+            }
+            if (tx > 1 || tx < -1) {
                     tankDriveSubsystem.drive(0, direction);
             }
-            while (ta < 40) {
-                tankDriveSubsystem.drive(1, 0);
-            }
-            while (tx > 1 || tx < -1) {
-                    tankDriveSubsystem.drive(0, direction);
-            }
             
-            
-               
-            
-            
-        } else if (xButton.get()){
-            while (tx > 1 || tx < -1) {
+        } else if (xButton.get() && ta > 0 && (id == 9 || id == 7 || id == 4 || id == 2 )){
+            if (tx > 1 || tx < -1) {
                     tankDriveSubsystem.drive(0, direction);
             }
             tankDriveSubsystem.drive(0, 0);
@@ -81,6 +78,9 @@ public class TankDriveCommand extends Command {
 
         tankDriveSubsystem.drive(drivePower, turnPower);
         }
+        //if (yButton.get()) {
+        //tankDriveSubsystem.drive(drivePower, Math.abs(turnPower) * direction);
+    
     }
 
     @Override
