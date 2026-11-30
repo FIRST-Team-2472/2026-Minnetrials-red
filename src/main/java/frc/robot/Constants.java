@@ -18,7 +18,7 @@ public final class Constants {
     public static final int kIntakeOffSpeed = 0;
   }
   public static class ControllerConstants {
-    public static final int kDriverControllerPort = 2;
+    public static final int kDriverControllerPort = 0;
     public static final int kLeftJoystickPort = 1;
     public static final int kRightJoystickPort = 2;
     public static final double kDeadband = 0.05;
