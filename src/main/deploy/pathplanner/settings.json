@@ -1,13 +1,13 @@
 {
-  "robotWidth": 0.8,
-  "robotLength": 0.8,
+  "robotWidth": 0.876,
+  "robotLength": 0.708,
   "holonomicMode": false,
   "pathFolders": [
     "Red Autos",
     "Blue Autos"
   ],
   "autoFolders": [],
-  "defaultMaxVel": 3.0,
+  "defaultMaxVel": 3.2,
   "defaultMaxAccel": 3.0,
   "defaultMaxAngVel": 540.0,
   "defaultMaxAngAccel": 720.0,
