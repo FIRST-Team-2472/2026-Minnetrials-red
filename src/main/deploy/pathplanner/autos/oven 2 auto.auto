@@ -1,0 +1,79 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED oven bump"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 3.0
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED oven to place cookie"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "RaiseElevator"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "DropCookie"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED back from rack left"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED pick up 2nd cookie left"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED back up with 2nd cookie left"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "RED straighten with rack left"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "RaiseElevator"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "DropCookie"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}
