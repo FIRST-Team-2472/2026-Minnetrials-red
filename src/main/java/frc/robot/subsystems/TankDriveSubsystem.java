@@ -7,13 +7,14 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
-
 import edu.wpi.first.math.estimator.DifferentialDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
-import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.AccelLimiter;
+import frc.robot.MotorPowerController;
 import frc.robot.Constants.DrivetrainConstants;
 
 public class TankDriveSubsystem extends SubsystemBase {
@@ -22,28 +23,43 @@ public class TankDriveSubsystem extends SubsystemBase {
     private Pigeon2 pigeon = new Pigeon2(0);
     private final double wheelDiameter = DrivetrainConstants.kWheelDiameter;
 
+    private final MotorPowerController speedPowerController = new MotorPowerController(0.33, 0, 0, 2, 0, 0, 1);
+    private final AccelLimiter accelLimiter = new AccelLimiter(0.02, 0.01);
+
     DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(DrivetrainConstants.kTrackWidth);
     DifferentialDrivePoseEstimator poseEstimator;
 
     public TankDriveSubsystem() {
-        SparkMaxConfig config = new SparkMaxConfig();
-        config.smartCurrentLimit(35);
-        config.idleMode(IdleMode.kBrake);
-        leftMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        rightMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkMaxConfig leftConfig = new SparkMaxConfig();
+        SparkMaxConfig rightConfig = new SparkMaxConfig();
 
-        poseEstimator = new DifferentialDrivePoseEstimator(kinematics, pigeon.getRotation2d(), Units.inchesToMeters(getLeftInchesTraveled()), Units.inchesToMeters(getRightInchesTraveled()), new Pose2d());
+        leftConfig.smartCurrentLimit(35);
+        leftConfig.idleMode(IdleMode.kBrake);
+        leftConfig.inverted(false);
+
+        rightConfig.smartCurrentLimit(35);
+        rightConfig.idleMode(IdleMode.kBrake);
+        rightConfig.inverted(true);
+
+        leftMotor.configure(leftConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        rightMotor.configure(rightConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        poseEstimator = new DifferentialDrivePoseEstimator(kinematics, pigeon.getRotation2d(), getLeftMetersTraveled(), getRightMetersTraveled(), new Pose2d());
     }
 
-    private double getRightInchesTraveled() {
+    private double getRightMetersTraveled() {
         return rightMotor.getEncoder().getPosition() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction;
     }
 
-    private double getLeftInchesTraveled() {
+    private double getLeftMetersTraveled() {
         return leftMotor.getEncoder().getPosition() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction;
     }
 
     public void drive(double drivePower, double turnPower) {
+        drivePower = accelLimiter.calculate(speedPowerController.calculate(drivePower * DrivetrainConstants.speedPercentage, getSpeedMeters()));
+        turnPower *= DrivetrainConstants.speedPercentage;
+        SmartDashboard.putNumber("Wanted Speed m/s", drivePower * DrivetrainConstants.speedPercentage);
+        SmartDashboard.putNumber("Speed Error", drivePower * DrivetrainConstants.speedPercentage - getSpeedMeters());
         leftMotor.set(drivePower - turnPower);
         rightMotor.set(drivePower + turnPower);
     }
@@ -62,16 +78,17 @@ public class TankDriveSubsystem extends SubsystemBase {
 
     public double getSpeedMeters() {
         double leftVelocity = leftMotor.getEncoder().getVelocity();
-        double rightVelocity = -rightMotor.getEncoder().getVelocity();
+        double rightVelocity = rightMotor.getEncoder().getVelocity();
 
-        return Units.inchesToMeters((leftVelocity + rightVelocity) / 2 / DrivetrainConstants.kGearReduction * (wheelDiameter * Math.PI)) / 60;
+        return (leftVelocity + rightVelocity) / 2 / DrivetrainConstants.kGearReduction * (wheelDiameter * Math.PI) / 60;
     }
 
     @Override
     public void periodic() {
         poseEstimator.update(
             getRotation(), 
-            Units.inchesToMeters(getLeftInchesTraveled()), 
-            Units.inchesToMeters(getRightInchesTraveled()));
+            getLeftMetersTraveled(), 
+            getRightMetersTraveled());
+        SmartDashboard.putNumber("Real Speed m/s", getSpeedMeters());
     }
 }

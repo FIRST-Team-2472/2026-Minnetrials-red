@@ -7,23 +7,19 @@ import frc.robot.AccelLimiter;
 import frc.robot.Constants;
 import frc.robot.MotorPowerController;
 import frc.robot.Constants.ControllerConstants;
+import frc.robot.Constants.DrivetrainConstants;
 import frc.robot.subsystems.TankDriveSubsystem;
 
 public class TankDriveCommand extends Command {
     TankDriveSubsystem tankDriveSubsystem;
     Supplier<Double> leftJoystick, rightJoystick;
-    MotorPowerController speedPowerController;
-    AccelLimiter speedAccelLimiter;
-    final double kMaxSpeed = Constants.DrivetrainConstants.kMaxSpeed;
+    final double kMaxSpeed = DrivetrainConstants.kMaxSpeed;
 
     public TankDriveCommand(TankDriveSubsystem tankDriveSubsystem, Supplier<Double> leftJoystick, Supplier<Double> rightJoystick) {
         this.tankDriveSubsystem = tankDriveSubsystem;
         this.leftJoystick = leftJoystick;
         this.rightJoystick = rightJoystick;
         addRequirements(tankDriveSubsystem);
-
-        speedAccelLimiter = new AccelLimiter(0.02, 0.1);
-        speedPowerController = new MotorPowerController(0.33, 0.1, 0, 0, 0, 0.67, 1);
     }
 
     @Override
@@ -42,13 +38,6 @@ public class TankDriveCommand extends Command {
             drivePower = 0;
         }
 
-        if(drivePower == 0) {
-            speedPowerController.calculate(drivePower * kMaxSpeed, -tankDriveSubsystem.getSpeedMeters());
-        } else {
-            drivePower = speedPowerController.calculate(drivePower * kMaxSpeed, -tankDriveSubsystem.getSpeedMeters());
-        }
-
-        drivePower = speedAccelLimiter.calculate(drivePower);
         tankDriveSubsystem.drive(drivePower, turnPower);
     }
 
