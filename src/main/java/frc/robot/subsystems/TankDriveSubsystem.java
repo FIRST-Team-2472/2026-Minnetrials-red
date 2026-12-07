@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -20,11 +21,13 @@ import frc.robot.Constants.DrivetrainConstants;
 public class TankDriveSubsystem extends SubsystemBase {
     private SparkMax leftMotor = new SparkMax(DrivetrainConstants.kLeftDriveMotorID, MotorType.kBrushless);
     private SparkMax rightMotor = new SparkMax(DrivetrainConstants.kRightDriveMotorID, MotorType.kBrushless);
-    private Pigeon2 pigeon = new Pigeon2(0);
+    private Pigeon2 pigeon = new Pigeon2(DrivetrainConstants.kPigeonID);
     private final double wheelDiameter = DrivetrainConstants.kWheelDiameter;
 
-    private final MotorPowerController speedPowerController = new MotorPowerController(0.33, 0, 0, 2, 0, 0, 1);
-    private final AccelLimiter accelLimiter = new AccelLimiter(0.02, 0.01);
+    private final MotorPowerController leftSpeedPowerController = new MotorPowerController(0.2, 0, 0, 2, 0, 0, 1);
+    private final MotorPowerController rightSpeedPowerController = new MotorPowerController(0.2, 0, 0, 2, 0, 0, 1);
+    private final AccelLimiter leftAccelLimiter = new AccelLimiter(0.05, 0.025);
+    private final AccelLimiter rightAccelLimiter = new AccelLimiter(0.05, 0.025);
 
     DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(DrivetrainConstants.kTrackWidth);
     DifferentialDrivePoseEstimator poseEstimator;
@@ -56,12 +59,17 @@ public class TankDriveSubsystem extends SubsystemBase {
     }
 
     public void drive(double drivePower, double turnPower) {
-        drivePower = accelLimiter.calculate(speedPowerController.calculate(drivePower * DrivetrainConstants.speedPercentage, getSpeedMeters()));
-        turnPower *= DrivetrainConstants.speedPercentage;
-        SmartDashboard.putNumber("Wanted Speed m/s", drivePower * DrivetrainConstants.speedPercentage);
-        SmartDashboard.putNumber("Speed Error", drivePower * DrivetrainConstants.speedPercentage - getSpeedMeters());
         leftMotor.set(drivePower - turnPower);
         rightMotor.set(drivePower + turnPower);
+        //drivePower *= DrivetrainConstants.kSpeedPercentage;
+        //turnPower *= DrivetrainConstants.kSpeedPercentage;
+        SmartDashboard.putNumber("Speed Error", drivePower * DrivetrainConstants.kMaxSpeed - getSpeedMeters());
+        SmartDashboard.putNumber("Wanted Speed m/s", drivePower * DrivetrainConstants.kMaxSpeed);
+        SmartDashboard.putNumber("Left Distance", getLeftMetersTraveled());
+        SmartDashboard.putNumber("Right Distance", getRightMetersTraveled());
+        SmartDashboard.putNumber("Wanted turn", turnPower);
+        //leftMotor.set(leftAccelLimiter.calculate(leftSpeedPowerController.calculate((drivePower - turnPower) * DrivetrainConstants.kMaxSpeed, getLeftSpeed())));
+        //rightMotor.set(rightAccelLimiter.calculate(rightSpeedPowerController.calculate((drivePower + turnPower) * DrivetrainConstants.kMaxSpeed, getRightSpeed())));
     }
 
     public Pose2d getPosition() {
@@ -83,6 +91,14 @@ public class TankDriveSubsystem extends SubsystemBase {
         return (leftVelocity + rightVelocity) / 2 / DrivetrainConstants.kGearReduction * (wheelDiameter * Math.PI) / 60;
     }
 
+    private double getRightSpeed() {
+        return rightMotor.getEncoder().getVelocity() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction / 60;
+    }
+
+    private double getLeftSpeed() {
+        return leftMotor.getEncoder().getVelocity() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction / 60;
+    }
+
     @Override
     public void periodic() {
         poseEstimator.update(
@@ -90,5 +106,7 @@ public class TankDriveSubsystem extends SubsystemBase {
             getLeftMetersTraveled(), 
             getRightMetersTraveled());
         SmartDashboard.putNumber("Real Speed m/s", getSpeedMeters());
+        SmartDashboard.putNumber("Left Speed m/s", getLeftSpeed());
+        SmartDashboard.putNumber("Right Speed m/s", getRightSpeed());
     }
 }

@@ -15,12 +15,13 @@ public final class Constants {
   }
 
   public static class DrivetrainConstants {
-    public static final int kLeftDriveMotorID = 0;
+    public static final int kLeftDriveMotorID = 2;
     public static final int kRightDriveMotorID = 1;
+    public static final int kPigeonID = 41;
     public static final double kWheelDiameter = Units.inchesToMeters(6);
     public static final double kTrackWidth = Units.inchesToMeters(22.5);
     public static final int kGearReduction = 12;
     public static final double kMaxSpeed = 3.2;
-    public static final double speedPercentage = 0.2; // percentage of max speed to use for driving, 1 = 100%
+    public static final double kSpeedPercentage = 1; // percentage of max speed to use for driving, 1 = 100%
   }
 }
