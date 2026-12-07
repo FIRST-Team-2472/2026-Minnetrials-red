@@ -31,7 +31,7 @@ public class TestMoveForwardAutoCommand extends Command {
 
     @Override
     public boolean isFinished() {
-        if (timer.hasElapsed(5)) {
+        if (timer.hasElapsed(2)) {
             return true;
         }
         return false;
