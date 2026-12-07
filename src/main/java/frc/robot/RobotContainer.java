@@ -19,8 +19,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class RobotContainer {
 
-  private final CommandXboxController xboxController = new CommandXboxController(
-      ControllerConstants.kDriverControllerPort);
+  private final CommandXboxController xboxController = new CommandXboxController(ControllerConstants.kDriverControllerPort);
   private final CommandJoystick leftJoystick = new CommandJoystick(0);
   private final CommandJoystick rightJoystick = new CommandJoystick(0);
   TankDriveSubsystem tankDriveSubsystem = new TankDriveSubsystem();
@@ -39,8 +38,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    tankDriveSubsystem.setDefaultCommand(
-        new TankDriveCommand(tankDriveSubsystem, () -> leftJoystick.getY(), () -> rightJoystick.getX()));
+    tankDriveSubsystem.setDefaultCommand(new TankDriveCommand(tankDriveSubsystem, () -> leftJoystick.getY(), () -> rightJoystick.getX()));
   }
 
   public Command getAutonomousCommand() {
