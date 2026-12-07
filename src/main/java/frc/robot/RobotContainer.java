@@ -6,7 +6,11 @@ package frc.robot;
 
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.commands.TankDriveCommand;
+import frc.robot.commands.TestMoveForwardAutoCommand;
 import frc.robot.subsystems.TankDriveSubsystem;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -20,12 +24,20 @@ public class RobotContainer {
   private final CommandJoystick leftJoystick = new CommandJoystick(0);
   private final CommandJoystick rightJoystick = new CommandJoystick(0);
   TankDriveSubsystem tankDriveSubsystem = new TankDriveSubsystem();
+  TestMoveForwardAutoCommand testMoveForwardCMD;
   SendableChooser<Command> autoChooser;
 
   public RobotContainer() {
+    initalizeAutos();
     configureBindings();
 
     autoChooser = AutoBuilder.buildAutoChooser();
+    SmartDashboard.putData("Auto Chooser", autoChooser);
+  }
+
+  private void initalizeAutos() {
+    autoChooser = AutoBuilder.buildAutoChooser();
+    autoChooser.addOption("Test Move Forward", new TestMoveForwardAutoCommand(tankDriveSubsystem));
     SmartDashboard.putData("Auto Chooser", autoChooser);
   }
 
