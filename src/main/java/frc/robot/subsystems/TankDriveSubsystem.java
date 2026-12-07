@@ -1,7 +1,6 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
-import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -59,14 +58,12 @@ public class TankDriveSubsystem extends SubsystemBase {
     }
 
     public void drive(double drivePower, double turnPower) {
-        leftMotor.set(drivePower - turnPower);
-        rightMotor.set(drivePower + turnPower);
+        leftMotor.set(leftAccelLimiter.calculate((drivePower - turnPower) * DrivetrainConstants.kSpeedPercentage));
+        rightMotor.set(rightAccelLimiter.calculate((drivePower + turnPower) * DrivetrainConstants.kSpeedPercentage));
         //drivePower *= DrivetrainConstants.kSpeedPercentage;
         //turnPower *= DrivetrainConstants.kSpeedPercentage;
         SmartDashboard.putNumber("Speed Error", drivePower * DrivetrainConstants.kMaxSpeed - getSpeedMeters());
         SmartDashboard.putNumber("Wanted Speed m/s", drivePower * DrivetrainConstants.kMaxSpeed);
-        SmartDashboard.putNumber("Left Distance", getLeftMetersTraveled());
-        SmartDashboard.putNumber("Right Distance", getRightMetersTraveled());
         SmartDashboard.putNumber("Wanted turn", turnPower);
         //leftMotor.set(leftAccelLimiter.calculate(leftSpeedPowerController.calculate((drivePower - turnPower) * DrivetrainConstants.kMaxSpeed, getLeftSpeed())));
         //rightMotor.set(rightAccelLimiter.calculate(rightSpeedPowerController.calculate((drivePower + turnPower) * DrivetrainConstants.kMaxSpeed, getRightSpeed())));
@@ -108,5 +105,7 @@ public class TankDriveSubsystem extends SubsystemBase {
         SmartDashboard.putNumber("Real Speed m/s", getSpeedMeters());
         SmartDashboard.putNumber("Left Speed m/s", getLeftSpeed());
         SmartDashboard.putNumber("Right Speed m/s", getRightSpeed());
+        SmartDashboard.putNumber("Left Distance", getLeftMetersTraveled());
+        SmartDashboard.putNumber("Right Distance", getRightMetersTraveled());
     }
 }
