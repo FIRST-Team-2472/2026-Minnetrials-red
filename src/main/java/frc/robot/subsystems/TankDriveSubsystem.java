@@ -5,7 +5,10 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.FeedbackSensor;
+import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.estimator.DifferentialDrivePoseEstimator;
@@ -15,7 +18,6 @@ import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.AccelLimiter;
-import frc.robot.MotorPowerController;
 import frc.robot.Constants.DrivetrainConstants;
 
 public class TankDriveSubsystem extends SubsystemBase {
@@ -24,8 +26,8 @@ public class TankDriveSubsystem extends SubsystemBase {
     private Pigeon2 pigeon = new Pigeon2(DrivetrainConstants.kPigeonID);
     private final double wheelDiameter = DrivetrainConstants.kWheelDiameter;
 
-    private final MotorPowerController leftSpeedPowerController = new MotorPowerController(0.2, 0, 0, 2, 0, 0, 1);
-    private final MotorPowerController rightSpeedPowerController = new MotorPowerController(0.2, 0, 0, 2, 0, 0, 1);
+    private final SparkClosedLoopController leftSpeedPowerController = leftMotor.getClosedLoopController();
+    private final SparkClosedLoopController rightSpeedPowerController = rightMotor.getClosedLoopController();
     private final AccelLimiter leftAccelLimiter = new AccelLimiter(0.05, 0.025);
     private final AccelLimiter rightAccelLimiter = new AccelLimiter(0.05, 0.025);
 
@@ -36,13 +38,29 @@ public class TankDriveSubsystem extends SubsystemBase {
         SparkMaxConfig leftConfig = new SparkMaxConfig();
         SparkMaxConfig rightConfig = new SparkMaxConfig();
 
+        leftConfig.encoder.velocityConversionFactor(0.00066497);
+
         leftConfig.smartCurrentLimit(35);
         leftConfig.idleMode(IdleMode.kBrake);
         leftConfig.inverted(false);
 
+        leftConfig.closedLoop
+            .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+            .pid(0.05, 0, 0);
+        leftConfig.closedLoop.feedForward
+            .kS(0.2)
+            .kV(3.18);
+
         rightConfig.smartCurrentLimit(35);
         rightConfig.idleMode(IdleMode.kBrake);
         rightConfig.inverted(true);
+
+        rightConfig.closedLoop
+            .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+            .pid(0.05, 0, 0);
+        leftConfig.closedLoop.feedForward
+            .kS(0.2)
+            .kV(3.18);
 
         leftMotor.configure(leftConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         rightMotor.configure(rightConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -59,8 +77,8 @@ public class TankDriveSubsystem extends SubsystemBase {
     }
 
     public void drive(double drivePower, double turnPower) {
-        leftMotor.set(drivePower - turnPower);
-        rightMotor.set(drivePower + turnPower);
+        //leftMotor.set(drivePower - turnPower);
+        //rightMotor.set(drivePower + turnPower);
         //drivePower *= DrivetrainConstants.kSpeedPercentage;
         //turnPower *= DrivetrainConstants.kSpeedPercentage;
         SmartDashboard.putNumber("Speed Error", drivePower * DrivetrainConstants.kMaxSpeed - getSpeedMeters());
@@ -68,6 +86,10 @@ public class TankDriveSubsystem extends SubsystemBase {
         SmartDashboard.putNumber("Left Distance", getLeftMetersTraveled());
         SmartDashboard.putNumber("Right Distance", getRightMetersTraveled());
         SmartDashboard.putNumber("Wanted turn", turnPower);
+
+        leftSpeedPowerController.setSetpoint(drivePower - turnPower, ControlType.kVelocity);
+        rightSpeedPowerController.setSetpoint(drivePower + turnPower, ControlType.kVelocity);
+
         //leftMotor.set(leftAccelLimiter.calculate(leftSpeedPowerController.calculate((drivePower - turnPower) * DrivetrainConstants.kMaxSpeed, getLeftSpeed())));
         //rightMotor.set(rightAccelLimiter.calculate(rightSpeedPowerController.calculate((drivePower + turnPower) * DrivetrainConstants.kMaxSpeed, getRightSpeed())));
     }
@@ -91,12 +113,20 @@ public class TankDriveSubsystem extends SubsystemBase {
         return (leftVelocity + rightVelocity) / 2 / DrivetrainConstants.kGearReduction * (wheelDiameter * Math.PI) / 60;
     }
 
-    private double getRightSpeed() {
+    private double getRightSpeedMeters() {
         return rightMotor.getEncoder().getVelocity() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction / 60;
     }
 
-    private double getLeftSpeed() {
+    private double getLeftSpeedMeters() {
         return leftMotor.getEncoder().getVelocity() * wheelDiameter * Math.PI / DrivetrainConstants.kGearReduction / 60;
+    }
+
+    private double getRightRPM() {
+        return rightMotor.getEncoder().getVelocity();
+    }
+
+    private double getLeftRPM() {
+        return leftMotor.getEncoder().getVelocity();
     }
 
     @Override
@@ -106,7 +136,7 @@ public class TankDriveSubsystem extends SubsystemBase {
             getLeftMetersTraveled(), 
             getRightMetersTraveled());
         SmartDashboard.putNumber("Real Speed m/s", getSpeedMeters());
-        SmartDashboard.putNumber("Left Speed m/s", getLeftSpeed());
-        SmartDashboard.putNumber("Right Speed m/s", getRightSpeed());
+        SmartDashboard.putNumber("Left Speed m/s", getLeftSpeedMeters());
+        SmartDashboard.putNumber("Right Speed m/s", getRightSpeedMeters());
     }
 }
