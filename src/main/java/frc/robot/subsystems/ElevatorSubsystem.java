@@ -1,23 +1,20 @@
 package frc.robot.subsystems;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.config.SparkMaxConfig;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkBase.PersistMode;
-import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.SparkBase.ResetMode;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorSubsystem extends SubsystemBase {
-    private SparkMax elevatorMotor = new SparkMax(ElevatorConstants.kMotorID, MotorType.kBrushless);
+    TalonFX elevatorMotor = new TalonFX(ElevatorConstants.kMotorID);
 
     public ElevatorSubsystem() {
-        SparkMaxConfig config = new SparkMaxConfig();
-        config.smartCurrentLimit(35);
-        config.idleMode(IdleMode.kBrake);
-        elevatorMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        TalonFXConfiguration config = new TalonFXConfiguration();
+        CurrentLimitsConfigs limits = new CurrentLimitsConfigs();
+        limits.StatorCurrentLimit = 35;
+        elevatorMotor.getConfigurator().apply(config);
     }
 
     public void spin(double power) {
@@ -25,6 +22,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     }
 
     public double getInchesTraveled() {
-        return elevatorMotor.getEncoder().getPosition() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
+        return elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
     }
 }
