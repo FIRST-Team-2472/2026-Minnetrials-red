@@ -16,7 +16,7 @@ public class AccelLimiter {
         double delta = 0;
         delta = wantedDrive - previousOutput;
 
-        delta = MathUtil.clamp(delta, maxDecrease, maxIncrease);
+        delta = MathUtil.clamp(delta, -maxDecrease, maxIncrease);
 
         previousOutput += delta;
         return previousOutput;
