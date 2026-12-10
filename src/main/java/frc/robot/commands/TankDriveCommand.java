@@ -3,17 +3,12 @@ package frc.robot.commands;
 import java.util.function.Supplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.AccelLimiter;
-import frc.robot.Constants;
-import frc.robot.MotorPowerController;
 import frc.robot.Constants.ControllerConstants;
-import frc.robot.Constants.DrivetrainConstants;
 import frc.robot.subsystems.TankDriveSubsystem;
 
 public class TankDriveCommand extends Command {
     TankDriveSubsystem tankDriveSubsystem;
     Supplier<Double> leftJoystick, rightJoystick;
-    final double kMaxSpeed = DrivetrainConstants.kMaxSpeed;
 
     public TankDriveCommand(TankDriveSubsystem tankDriveSubsystem, Supplier<Double> leftJoystick, Supplier<Double> rightJoystick) {
         this.tankDriveSubsystem = tankDriveSubsystem;
