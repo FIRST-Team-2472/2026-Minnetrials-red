@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import frc.robot.commands.IntakeCommand;
+import frc.robot.subsystems.IntakeSubsystem;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.commands.TankDriveCommand;
 import frc.robot.commands.TestMoveForwardAutoCommand;
@@ -16,15 +18,14 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import com.pathplanner.lib.auto.AutoBuilder;
 
 public class RobotContainer {
 
   private final CommandXboxController xboxController = new CommandXboxController(ControllerConstants.kDriverControllerPort);
-  private final CommandJoystick leftJoystick = new CommandJoystick(0);
-  private final CommandJoystick rightJoystick = new CommandJoystick(0);
-  TankDriveSubsystem tankDriveSubsystem = new TankDriveSubsystem();
-  TestMoveForwardAutoCommand testMoveForwardCMD;
+  private final CommandJoystick leftJoystick = new CommandJoystick(ControllerConstants.kLeftJoystickPort);
+  private final CommandJoystick rightJoystick = new CommandJoystick(ControllerConstants.kRightJoystickPort);
+  private final TankDriveSubsystem tankDriveSubsystem = new TankDriveSubsystem();
+  private final IntakeSubsystem intakeSubsystem = new IntakeSubsystem();
   SendableChooser<Command> autoChooser;
 
   public RobotContainer() {
@@ -42,6 +43,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
+    intakeSubsystem.setDefaultCommand(new IntakeCommand(intakeSubsystem, () -> xboxController.leftTrigger().getAsBoolean() , () -> xboxController.rightTrigger().getAsBoolean()));
     tankDriveSubsystem.setDefaultCommand(new TankDriveCommand(tankDriveSubsystem, () -> leftJoystick.getY(), () -> rightJoystick.getX()));
   }
 
