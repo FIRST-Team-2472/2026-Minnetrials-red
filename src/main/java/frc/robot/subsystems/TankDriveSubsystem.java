@@ -12,17 +12,18 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.estimator.DifferentialDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
 import edu.wpi.first.math.kinematics.DifferentialDriveWheelSpeeds;
-import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.AccelLimiter;
-import frc.robot.MotorPowerController;
 import frc.robot.Constants.DrivetrainConstants;
 
 public class TankDriveSubsystem extends SubsystemBase {
@@ -71,7 +72,12 @@ public class TankDriveSubsystem extends SubsystemBase {
             (speeds, feedForward) -> driveWithChassisSpeeds(speeds), 
             new PPLTVController(0.02), 
             robotConfig, 
-            () -> {return false;}, 
+            () -> {
+                if (DriverStation.getAlliance().isPresent()) {
+                    return DriverStation.getAlliance().get() == DriverStation.Alliance.Blue;
+                }
+                return false;
+            }, 
             this);
     }
 
@@ -91,7 +97,9 @@ public class TankDriveSubsystem extends SubsystemBase {
     }
 
     public void driveWithChassisSpeeds(ChassisSpeeds chassisSpeeds) {
-        
+        double forwardPower = MathUtil.clamp(chassisSpeeds.vxMetersPerSecond / DrivetrainConstants.kMaxSpeed, -1, 1);
+        double turnPower = MathUtil.clamp(chassisSpeeds.omegaRadiansPerSecond / DrivetrainConstants.kMaxAngularVelocityRadiansPerSecond, -1, 1);
+        drive(forwardPower, turnPower);
     }
 
     public Pose2d getPosition() {

@@ -13,13 +13,13 @@
         {
           "type": "named",
           "data": {
-            "name": "RaiseElevator"
+            "name": "runIntakeOut"
           }
         },
         {
           "type": "named",
           "data": {
-            "name": "DropCookie"
+            "name": "LowerElevatorToGround"
           }
         },
         {
