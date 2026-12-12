@@ -1,7 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.math.MathUtil;
-
 public class AccelLimiter {
     double maxIncrease;
     double maxDecrease;
@@ -13,12 +11,25 @@ public class AccelLimiter {
     }
 
     public double calculate(double wantedDrive) {
-        double delta = 0;
-        delta = wantedDrive - previousOutput;
+        double output = previousOutput;
+        if (Math.abs(wantedDrive) - Math.abs(previousOutput) > 0) {
+            if (wantedDrive > 0) {
+                output += Math.min(wantedDrive - previousOutput, maxIncrease);
+            } else {
+                output += Math.max(wantedDrive - previousOutput, -maxIncrease);
+            }
+        } else {
+            if (wantedDrive > 0) {
+                output += Math.max(wantedDrive - previousOutput, -maxDecrease);
+            } else {
+                output += Math.min(wantedDrive - previousOutput, maxDecrease);
+            }
+        }
+        previousOutput = output;
+        return output;
+    }
 
-        delta = MathUtil.clamp(delta, -maxDecrease, maxIncrease);
-
-        previousOutput += delta;
-        return previousOutput;
+    public void zeroSpeed() {
+        previousOutput = 0;
     }
 }
