@@ -19,7 +19,7 @@ import frc.robot.Constants.DrivetrainConstants;
 public class TankDriveSubsystem extends SubsystemBase {
     private SparkMax leftMotor = new SparkMax(DrivetrainConstants.kLeftDriveMotorID, MotorType.kBrushless);
     private SparkMax rightMotor = new SparkMax(DrivetrainConstants.kRightDriveMotorID, MotorType.kBrushless);
-    private Pigeon2 pigeon = new Pigeon2(0);
+    private Pigeon2 pigeon = new Pigeon2(41);
     private final double wheelDiameter = DrivetrainConstants.kWheelDiameter;
 
     DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(DrivetrainConstants.kTrackWidth);

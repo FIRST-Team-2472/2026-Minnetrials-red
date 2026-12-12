@@ -22,6 +22,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     }
 
     public double getInchesTraveled() {
-        return elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
+        return -elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
     }
 }
