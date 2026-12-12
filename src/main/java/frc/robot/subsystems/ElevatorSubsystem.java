@@ -13,7 +13,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     public ElevatorSubsystem() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         CurrentLimitsConfigs limits = new CurrentLimitsConfigs();
-        limits.StatorCurrentLimit = 35;
+        limits.StatorCurrentLimit = 39;
         elevatorMotor.getConfigurator().apply(config);
     }
 
@@ -22,6 +22,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     }
 
     public double getInchesTraveled() {
-        return -elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
+        return elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
     }
 }

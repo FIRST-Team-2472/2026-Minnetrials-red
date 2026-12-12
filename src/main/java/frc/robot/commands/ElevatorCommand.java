@@ -15,7 +15,7 @@ public class ElevatorCommand extends Command {
     ElevatorSubsystem elevatorSubsystem;
     SlewRateLimiter speedLimiter;
     Supplier<Double> joystick;
-    double targetHeight;
+    double targetHeight = 0;
     PIDController pid;
 
     public ElevatorCommand(ElevatorSubsystem elevatorSubsystem, Supplier<Double> joystick) {
@@ -27,9 +27,7 @@ public class ElevatorCommand extends Command {
     }
 
     @Override
-    public void initialize() {
-        targetHeight = 0;
-    }
+    public void initialize() {}
 
     @Override
     public void execute() {
@@ -46,10 +44,11 @@ public class ElevatorCommand extends Command {
         SmartDashboard.putNumber("Target Height", targetHeight);
 
         power = speedLimiter.calculate(pid.calculate(targetHeight, elevatorSubsystem.getInchesTraveled()));
-        power = MathUtil.clamp(power, -ElevatorConstants.kMaxSpeed, ElevatorConstants.kMaxSpeed);
+        power = MathUtil.clamp(power, ElevatorConstants.kMaxDeclineSpeed, ElevatorConstants.kMaxInclineSpeed);
         SmartDashboard.putNumber("Elevator Power", -power);
         SmartDashboard.putNumber("Measured Height", elevatorSubsystem.getInchesTraveled());
-        elevatorSubsystem.spin(-power);
+        elevatorSubsystem.spin(-power); // elevator should go up when power is negative
+        SmartDashboard.putNumber("Measured Height", elevatorSubsystem.getInchesTraveled());
     }
 
     @Override
