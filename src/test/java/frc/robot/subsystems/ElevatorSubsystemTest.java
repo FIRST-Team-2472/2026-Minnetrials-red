@@ -1,10 +1,15 @@
 package frc.robot.subsystems;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
+import edu.wpi.first.wpilibj.simulation.SimHooks;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Constants.ElevatorConstants;
+import frc.robot.commands.ElevatorCommand;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +55,56 @@ class ElevatorSubsystemTest {
   @Test
   void subsystemInitializes() {
     assertNotNull(elevatorSubsystem);
+  }
+
+  /**
+   * Demonstrates using a loop + simulated time ({@link SimHooks#stepTiming}) to test how
+   * repeated {@code execute()} calls compound state ({@code targetHeight} and
+   * {@code SlewRateLimiter}) over time.
+   */
+  @Test
+  void executeCompoundsTargetHeightAndRampsOutputOverTime() {
+    // Pause sim timing so we control each 20ms robot loop tick deterministically.
+    SimHooks.pauseTiming();
+    try {
+      // Negative joystick Y pushes the elevator up (targetHeight -= joystick).
+      AtomicReference<Double> joystickY = new AtomicReference<>(-0.5);
+      ElevatorCommand command = new ElevatorCommand(elevatorSubsystem, joystickY::get);
+
+      CommandScheduler.getInstance().schedule(command);
+
+      double previousMagnitude = 0.0;
+      boolean observedRampUp = false;
+
+      // Simulate 15 periodic loops (15 * 20ms = 0.30 seconds).
+      for (int tick = 0; tick < 15; tick++) {
+        SimHooks.stepTiming(0.02);
+        CommandScheduler.getInstance().run();
+
+        // ElevatorCommand spins with -power, so magnitude is Math.abs(getLastPower()).
+        double currentMagnitude = Math.abs(elevatorSubsystem.getLastPower());
+
+        // Verify output never exceeds the configured max incline speed.
+        assertTrue(
+            currentMagnitude <= ElevatorConstants.kMaxInclineSpeed + 1e-4,
+            "Motor output exceeded kMaxInclineSpeed at tick " + tick
+                + " (power=" + currentMagnitude + ")");
+
+        if (currentMagnitude > previousMagnitude) {
+          observedRampUp = true;
+        }
+        previousMagnitude = currentMagnitude;
+      }
+
+      // Over multiple execute() calls, targetHeight compounded and SlewRateLimiter ramped output up.
+      assertTrue(observedRampUp, "Expected motor output to ramp up across execute() ticks");
+      assertTrue(previousMagnitude > 0.0, "Expected non-zero elevator output after looping");
+
+      // Canceling the command triggers end() and stops the motor.
+      CommandScheduler.getInstance().cancel(command);
+    } finally {
+      SimHooks.resumeTiming();
+    }
   }
 
   // =========================================================================

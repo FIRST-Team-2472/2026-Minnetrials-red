@@ -9,6 +9,7 @@ import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorSubsystem extends SubsystemBase implements AutoCloseable {
     TalonFX elevatorMotor = new TalonFX(ElevatorConstants.kMotorID);
+    private double lastPower = 0.0;
 
     public ElevatorSubsystem() {
         TalonFXConfiguration config = new TalonFXConfiguration();
@@ -18,7 +19,12 @@ public class ElevatorSubsystem extends SubsystemBase implements AutoCloseable {
     }
 
     public void spin(double power) {
+        lastPower = power;
         elevatorMotor.set(power);
+    }
+
+    public double getLastPower() {
+        return lastPower;
     }
 
     public double getInchesTraveled() {
