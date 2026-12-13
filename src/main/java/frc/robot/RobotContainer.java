@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import frc.robot.commands.ElevatorCommand;
+import frc.robot.subsystems.ElevatorSubsystem;
 import frc.robot.commands.IntakeCommand;
 import frc.robot.subsystems.IntakeSubsystem;
 import frc.robot.Constants.ControllerConstants;
@@ -14,7 +16,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
-public class RobotContainer {  
+public class RobotContainer {
+  ElevatorSubsystem elevatorSubsystem = new ElevatorSubsystem(); 
   private final CommandXboxController xboxController = new CommandXboxController(ControllerConstants.kDriverControllerPort);
   private final CommandJoystick leftJoystick = new CommandJoystick(ControllerConstants.kLeftJoystickPort);
   private final CommandJoystick rightJoystick = new CommandJoystick(ControllerConstants.kRightJoystickPort);
@@ -27,6 +30,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
+    elevatorSubsystem.setDefaultCommand(new ElevatorCommand(elevatorSubsystem, () -> xboxController.getLeftY()));
     intakeSubsystem.setDefaultCommand(new IntakeCommand(intakeSubsystem, () -> xboxController.leftTrigger().getAsBoolean() , () -> xboxController.rightTrigger().getAsBoolean()));
     tankDriveSubsystem.setDefaultCommand(new TankDriveCommand(tankDriveSubsystem, () -> leftJoystick.getY(), () -> rightJoystick.getX()));
   }

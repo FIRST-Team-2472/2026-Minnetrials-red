@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import edu.wpi.first.math.util.Units;
@@ -11,7 +7,8 @@ public final class Constants {
     public static final int kDriverControllerPort = 0;
     public static final int kLeftJoystickPort = 1;
     public static final int kRightJoystickPort = 2;
-    public static final double kDeadband = 0.05;
+    public static final double kJoystickDeadband = 0.15;
+    public static final double kXboxDeadband = 0.05;
   }
   
   public static class IntakeConstants {
@@ -21,8 +18,17 @@ public final class Constants {
     public static final double kIntakeOffSpeed = 0;
   }
 
+  public static class ElevatorConstants {
+    public static final int kMaxHeight = 35;
+    public static final double kMaxInclineSpeed = 0.1;
+    public static final double kMaxDeclineSpeed = -0.1;
+    public static final double kMaxAccel = 0.2;
+    public static final int kMotorID = 55;
+    public static final int kGearReduction = 9;
+    public static final double kWinchDiameter = 0.75;
+  }
   public static class DrivetrainConstants {
-    public static final int kLeftDriveMotorID = 0;
+    public static final int kLeftDriveMotorID = 2;
     public static final int kRightDriveMotorID = 1;
     public static final double kWheelDiameter = Units.inchesToMeters(6);
     public static final double kTrackWidth = Units.inchesToMeters(22.5);
@@ -30,3 +36,5 @@ public final class Constants {
     public static final double kMaxSpeed = 3.2;
   }
 }
+
+//make it stop before 60in // ok 67
