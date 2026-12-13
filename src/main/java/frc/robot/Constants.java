@@ -11,7 +11,7 @@ public final class Constants {
     public static final int kDriverControllerPort = 0;
     public static final int kLeftJoystickPort = 1;
     public static final int kRightJoystickPort = 2;
-    public static final double kDeadband = 0.05;
+    public static final double kDeadband = 0.15;
   }
   
   public static class IntakeConstants {
@@ -22,11 +22,13 @@ public final class Constants {
   }
 
   public static class DrivetrainConstants {
-    public static final int kLeftDriveMotorID = 0;
+    public static final int kLeftDriveMotorID = 2;
     public static final int kRightDriveMotorID = 1;
+    public static final int kPigeonID = 41;
     public static final double kWheelDiameter = Units.inchesToMeters(6);
     public static final double kTrackWidth = Units.inchesToMeters(22.5);
     public static final int kGearReduction = 12;
     public static final double kMaxSpeed = 3.2;
+    public static final double kSpeedPercentage = 0.8; // percentage of max speed to use for driving, 1 = 100%
   }
 }
