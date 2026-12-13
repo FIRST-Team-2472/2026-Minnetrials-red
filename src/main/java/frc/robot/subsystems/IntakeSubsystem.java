@@ -10,7 +10,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.IntakeConstants;
 
-public class IntakeSubsystem extends SubsystemBase {
+public class IntakeSubsystem extends SubsystemBase implements AutoCloseable {
     private final SparkMax intakeMotor = new SparkMax(IntakeConstants.kIntakeID, MotorType.kBrushless);
 
     public IntakeSubsystem() {
@@ -30,5 +30,14 @@ public class IntakeSubsystem extends SubsystemBase {
 
     public void stopIntake() {
         intakeMotor.set(IntakeConstants.kIntakeOffSpeed);
+    }
+
+    public double getIntakeSpeed() {
+        return intakeMotor.get();
+    }
+
+    @Override
+    public void close() {
+        intakeMotor.close();
     }
 }

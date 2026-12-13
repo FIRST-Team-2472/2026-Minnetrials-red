@@ -7,7 +7,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ElevatorConstants;
 
-public class ElevatorSubsystem extends SubsystemBase {
+public class ElevatorSubsystem extends SubsystemBase implements AutoCloseable {
     TalonFX elevatorMotor = new TalonFX(ElevatorConstants.kMotorID);
 
     public ElevatorSubsystem() {
@@ -23,5 +23,10 @@ public class ElevatorSubsystem extends SubsystemBase {
 
     public double getInchesTraveled() {
         return elevatorMotor.getPosition().getValueAsDouble() * ElevatorConstants.kWinchDiameter * Math.PI / ElevatorConstants.kGearReduction * 2;
+    }
+
+    @Override
+    public void close() {
+        elevatorMotor.close();
     }
 }
