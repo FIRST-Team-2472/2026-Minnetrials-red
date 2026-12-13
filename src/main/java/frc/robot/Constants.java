@@ -10,6 +10,13 @@ public final class Constants {
     public static final double kJoystickDeadband = 0.15;
     public static final double kXboxDeadband = 0.05;
   }
+  
+  public static class IntakeConstants {
+    public static final int kIntakeID = 3;
+    public static final double kIntakeInSpeed = 0.2;
+    public static final double kIntakeOutSpeed = -0.2;
+    public static final double kIntakeOffSpeed = 0;
+  }
 
   public static class ElevatorConstants {
     public static final int kMaxHeight = 35;
