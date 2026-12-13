@@ -46,16 +46,16 @@ public class RobotContainer {
 
   private void configureBindings() {
     elevatorSubsystem.setDefaultCommand(new ElevatorCommand(elevatorSubsystem, () -> xboxController.getLeftY()));
-    intakeSubsystem.setDefaultCommand(new IntakeCommand(intakeSubsystem, () -> xboxController.leftTrigger().getAsBoolean() , () -> xboxController.rightTrigger().getAsBoolean()));
+    //intakeSubsystem.setDefaultCommand(new IntakeCommand(intakeSubsystem, () -> xboxController.leftTrigger().getAsBoolean() , () -> xboxController.rightTrigger().getAsBoolean()));
     tankDriveSubsystem.setDefaultCommand(new TankDriveCommand(tankDriveSubsystem, () -> leftJoystick.getY(), () -> rightJoystick.getX()));
   }
 
   public Command getAutonomousCommand() {
-    NamedCommands.registerCommand("runIntakeIn", new IntakeInCommand(intakeSubsystem));
-    NamedCommands.registerCommand("runIntakeOut", new IntakeOutCommand(intakeSubsystem));
-    NamedCommands.registerCommand("RaiseElevator", new SetElevatorHeightAutoCommand(elevatorSubsystem, ElevatorConstants.kAutoElevatorTargetHeight));
+    //NamedCommands.registerCommand("runIntakeIn", new IntakeInCommand(intakeSubsystem));
+    //NamedCommands.registerCommand("runIntakeOut", new IntakeOutCommand(intakeSubsystem));
+    NamedCommands.registerCommand("RaiseElevator", new SetElevatorHeightAutoCommand(elevatorSubsystem, 35));
     NamedCommands.registerCommand("LowerElevatorToGround", new SetElevatorHeightAutoCommand(elevatorSubsystem, 0));
-    autoChooser.addOption("Test Move Forward", new TestMoveForwardAutoCommand(tankDriveSubsystem));
+    autoChooser.addOption("Move Forward 2 seconds", new TestMoveForwardAutoCommand(tankDriveSubsystem));
 
     return autoChooser.getSelected();
   }

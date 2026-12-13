@@ -13,7 +13,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     public ElevatorSubsystem() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         CurrentLimitsConfigs limits = new CurrentLimitsConfigs();
-        limits.StatorCurrentLimit = 35;
+        limits.StatorCurrentLimit = 39;
         elevatorMotor.getConfigurator().apply(config);
     }
 

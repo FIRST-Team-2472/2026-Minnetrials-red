@@ -25,11 +25,11 @@ public class TankDriveCommand extends Command {
         double drivePower = -leftJoystick.get();
         double turnPower = -rightJoystick.get();
 
-        if (Math.abs(turnPower) < ControllerConstants.kDeadband) {
+        if (Math.abs(turnPower) < ControllerConstants.kJoystickDeadband) {
             turnPower = 0;
         }
 
-        if (Math.abs(drivePower) < ControllerConstants.kDeadband) {
+        if (Math.abs(drivePower) < ControllerConstants.kJoystickDeadband) {
             drivePower = 0;
         }
 

@@ -7,7 +7,8 @@ public final class Constants {
     public static final int kDriverControllerPort = 0;
     public static final int kLeftJoystickPort = 1;
     public static final int kRightJoystickPort = 2;
-    public static final double kDeadband = 0.05;
+    public static final double kXboxDeadband = 0.05;
+    public static final double kJoystickDeadband = 0.15;
   }
   
   public static class IntakeConstants {
@@ -18,11 +19,13 @@ public final class Constants {
   }
 
   public static class ElevatorConstants {
-    public static final int kMaxHeight = 52;
-    public static final int kMotorID = 0;
-    public static final int kGearReduction = 0;
-    public static final int kWinchDiameter = 0;
-    public static final int kAutoElevatorTargetHeight = 48;
+    public static final int kMaxHeight = 35;
+    public static final double kMaxInclineSpeed = 0.2;
+    public static final double kMaxDeclineSpeed = -0.2;
+    public static final double kMaxAccel = 0.2;
+    public static final int kMotorID = 55;
+    public static final int kGearReduction = 9;
+    public static final double kWinchDiameter = 0.75;
   }
   public static class DrivetrainConstants {
     public static final int kLeftDriveMotorID = 2;

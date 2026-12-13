@@ -33,8 +33,8 @@ public class TankDriveSubsystem extends SubsystemBase {
 
     private final double wheelDiameter = DrivetrainConstants.kWheelDiameter;
 
-    private final AccelLimiter leftAccelLimiter = new AccelLimiter(0.05, 0.025);
-    private final AccelLimiter rightAccelLimiter = new AccelLimiter(0.05, 0.025);
+    private final AccelLimiter leftAccelLimiter = new AccelLimiter(0.8, 0.8);
+    private final AccelLimiter rightAccelLimiter = new AccelLimiter(0.8, 0.8);
 
     DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(DrivetrainConstants.kTrackWidth);
     DifferentialDrivePoseEstimator poseEstimator;
