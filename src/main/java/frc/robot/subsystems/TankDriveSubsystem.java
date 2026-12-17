@@ -16,7 +16,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DrivetrainConstants;
 
-public class TankDriveSubsystem extends SubsystemBase {
+public class TankDriveSubsystem extends SubsystemBase implements AutoCloseable {
     private SparkMax leftMotor = new SparkMax(DrivetrainConstants.kLeftDriveMotorID, MotorType.kBrushless);
     private SparkMax rightMotor = new SparkMax(DrivetrainConstants.kRightDriveMotorID, MotorType.kBrushless);
     private Pigeon2 pigeon = new Pigeon2(41);
@@ -73,5 +73,12 @@ public class TankDriveSubsystem extends SubsystemBase {
             getRotation(), 
             Units.inchesToMeters(getLeftInchesTraveled()), 
             Units.inchesToMeters(getRightInchesTraveled()));
+    }
+
+    @Override
+    public void close() {
+        leftMotor.close();
+        rightMotor.close();
+        pigeon.close();
     }
 }
